@@ -1,40 +1,27 @@
-import http from "node:http";
-import fs from "node:fs";
+require("dotenv").config(); 
+const express = require("express");
+const path = require("path"); 
+const app = express();
 
-const server = http.createServer((req, res) => {
-  res.writeHead(200, { "Content-Type": "text/html" });
-
-  let path = "./";
-
-  switch (req.url) {
-    case "/": {
-      path += "index.html";
-      break;
-    }
-    case "/about": {
-      path += "about.html";
-      break;
-    }
-    case "/contact-me": {
-      path += "contact-me.html";
-      break;
-    }
-    default: {
-      path += "404.html";
-      break;
-    }
-  }
-
-  // Read home page html
-  fs.readFile(path, "utf-8", (err, data) => {
-    if (err) {
-      console.error(err);
-    } else {
-      res.write(data);
-    }
-    res.end();
-  });
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "/index.html"));
 });
 
-server.listen(8080);
-console.log("Running information site, listening on port 8080...");
+app.get("/about", (req, res) => {
+  res.sendFile(path.join(__dirname, "/about.html")); 
+})
+
+app.get("/contact-me", (req, res) => {
+  res.sendFile(path.join(__dirname, "/contact-me.html")); 
+})
+
+app.use((req, res, next) => {
+  res.sendFile(path.join(__dirname, "/404.html")); 
+})
+
+app.listen(process.env.PORT, (error) => {
+  if (error) {
+    throw error; 
+  }
+  console.log(`Basic Information Site - listening on ${process.env.PORT}`)
+})
